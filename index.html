@@ -4510,6 +4510,91 @@ html body #lang-menu button[aria-pressed="true"]::after { content: "✓"; color:
   body.vm-menu.bg-light:not(.auth-mode) .gm-ic { background: #d0e1fa; }
   body.vm-menu.bg-light:not(.auth-mode) .vm-title.gradient-text { background: none !important; -webkit-text-fill-color: #0d46b0 !important; color: #0d46b0 !important; }
 </style>
+
+<style id="learnora-login-fix">
+  /* 1. ป้องกันองค์ประกอบในฟอร์มหายหรือซ้อนกันตอนโฟกัส input หรือคีย์บอร์ดมือถือเปิด */
+  body.auth-mode,
+  body.auth-mode * {
+    backface-visibility: visible !important;
+    -webkit-backface-visibility: visible !important;
+  }
+
+  body.auth-mode #auth-view,
+  body.auth-mode #login-card,
+  body.auth-mode #login-card .fl-col,
+  body.auth-mode #login-form,
+  body.auth-mode #login-form .fl-field,
+  body.auth-mode #login-form input,
+  body.auth-mode #login-form button,
+  body.auth-mode #forgot-link,
+  body.auth-mode #login-card .fl-or,
+  body.auth-mode #login-card .fl-soc,
+  body.auth-mode form,
+  body.auth-mode .auth-card,
+  body.auth-mode .auth-box,
+  body.auth-mode input,
+  body.auth-mode button,
+  body.auth-mode a {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+  }
+
+  /* 2. ป้องกัน overlay / backdrop มืดค้างทับหน้าจอตอนโหลด */
+  body.auth-mode .modal-backdrop,
+  body.auth-mode .overlay:not(.open):not(.active):not(.show),
+  body.auth-mode [class*="backdrop"]:not(.open):not(.active):not(.show) {
+    display: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  /* 3. ปรับความสูงให้ยืดหยุ่นตามพื้นที่จริงบนมือถือ */
+  body.auth-mode {
+    min-height: 100dvh !important;
+    overflow-x: hidden !important;
+  }
+</style>
+
+<script id="learnora-login-fix-js">
+  (function () {
+    function restoreAuthForm() {
+      const form = document.querySelector("body.auth-mode form, form");
+      if (!form) return;
+      form.querySelectorAll("input, button, a, label, div").forEach((el) => {
+        if (el.dataset && el.dataset.hiddenByAuth === "1") {
+          el.style.removeProperty("display");
+          el.style.removeProperty("visibility");
+          el.style.removeProperty("opacity");
+          delete el.dataset.hiddenByAuth;
+        }
+      });
+      if (document.body && document.body.classList.contains("auth-mode")) {
+        document.querySelectorAll("#login-card .fl-col > *, #login-form > *, #login-form .fl-field").forEach((el) => {
+          if (el.classList && el.classList.contains("hidden")) return;
+          if (el.style.display === "none") el.style.display = "";
+          if (el.style.visibility === "hidden") el.style.visibility = "visible";
+          if (el.style.opacity === "0") el.style.opacity = "1";
+        });
+      }
+    }
+
+    document.addEventListener("focusin", (e) => {
+      if (e.target && e.target.matches("input, textarea")) {
+        requestAnimationFrame(restoreAuthForm);
+        setTimeout(restoreAuthForm, 100);
+      }
+    });
+
+    document.addEventListener("focusout", () => {
+      setTimeout(restoreAuthForm, 80);
+    });
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", restoreAuthForm);
+    }
+  })();
+</script>
 </body>
 
 </html>
