@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
+<script>(function(){ /* a link from the e-mail lands here with #access_token=... : drop it so the app opens its normal login page (the 6-digit code is what the app uses) */
+  try{ var h=location.hash||''; if(/access_token=|error_description=|type=(recovery|signup|magiclink)/.test(h)||/[?&]code=/.test(location.search)){ history.replaceState(null,'',location.pathname); } }catch(e){}
+})();</script>
+
 <style id="vm-boot-css">html.vm-boot{background:#07080c}html.vm-boot body{visibility:hidden}*{-webkit-tap-highlight-color:transparent}.tap-glow{display:none!important}</style>
 <script>/* keep the page hidden until styles are applied, so no un-styled / old-style frame flashes before the login page */(function(){try{var r=document.documentElement,done=false;r.classList.add('vm-boot');var g=function(){if(done)return;done=true;r.classList.remove('vm-boot')};function rel(){requestAnimationFrame(function(){requestAnimationFrame(g)})}/* wait until the whole page has been parsed AND every start-up script has run (login screen ready), not just a fixed 3.5 s */if(document.readyState!=='loading')rel();else document.addEventListener('DOMContentLoaded',rel);setTimeout(g,20000)}catch(e){}})();</script>
   <meta charset="UTF-8">
@@ -1330,7 +1334,7 @@ body.fl-on #auth-view #login-card,body.fl-on #auth-view #login-card:hover,body.f
             <label class="block text-sm font-semibold text-slate-500 mb-1.5" data-i18n="password_rule">รหัสผ่าน (อย่างน้อย 8 ตัว มีทั้งตัวอักษรและตัวเลข)</label>
             <div class="relative">
               <input type="password" id="signup-pass" oninput="syncSignupPassword(this.value)" required placeholder="••••••••" class="w-full px-4 py-3.5 sm:py-4 pr-12 rounded-2xl border border-purple-200 outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-200 text-base transition">
-              <button type="button" onclick="togglePassVisibility(['signup-pass', 'signup-pass-confirm'], this)" class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-xl text-slate-400 hover:text-purple-600 focus:outline-none" title="เปิด/ปิดดูรหัสผ่าน" data-i18n-title="toggle_pw">👁️</button>
+              <button type="button" onclick="togglePassVisibility(['signup-pass', 'signup-pass-confirm'], this)" class="fl-eye absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-cyan-400 focus:outline-none" title="เปิด/ปิดดูรหัสผ่าน" data-i18n-title="toggle_pw"><svg class="fl-ic" viewBox="0 0 24 24"><use href="#floo-eye"/></svg></button>
             </div>
           </div>
 
@@ -1345,7 +1349,7 @@ body.fl-on #auth-view #login-card,body.fl-on #auth-view #login-card:hover,body.f
           <div id="su-note" class="text-sm text-center rounded-xl py-2.5 px-3 bg-amber-50 border border-amber-200 text-amber-800"></div>
           <div>
             <label class="block text-sm font-semibold text-slate-500 mb-1.5" id="su-lab">รหัสยืนยันจากอีเมล</label>
-            <input type="text" id="su-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="••••••" class="w-full px-4 py-3.5 sm:py-4 rounded-2xl border border-purple-200 outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-200 text-base transition tracking-widest text-center">
+            <input type="text" id="su-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="otp-in">
             <div class="text-right mt-1"><button type="button" id="su-resend" onclick="vmSignupResend()" class="text-purple-600 font-bold text-sm underline">ส่งรหัสอีกครั้ง</button></div>
           </div>
           <button type="button" id="su-ok" onclick="vmSignupVerify()" class="w-full py-4 text-base sm:text-lg rounded-2xl gradient-btn text-white font-bold shadow-lg shadow-purple-500/20 active:scale-95 transition">ยืนยันอีเมลและสมัคร</button>
@@ -1375,8 +1379,8 @@ body.fl-on #auth-view #login-card,body.fl-on #auth-view #login-card:hover,body.f
           <div class="text-center text-sm font-bold text-slate-500" id="fg-who"></div>
           <div id="fg-note" class="text-sm text-center rounded-xl py-2.5 px-3 bg-amber-50 border border-amber-200 text-amber-800 hidden"></div>
           <div id="fg-codebox" class="space-y-3">
-            <label class="block text-sm font-semibold text-slate-500 mb-1.5" data-fg="รหัสยืนยัน 6 หลักจากอีเมล|6-digit code from the email">รหัสยืนยัน 6 หลักจากอีเมล</label>
-            <input type="text" id="fg-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="••••••" class="w-full px-4 py-3.5 sm:py-4 rounded-2xl border border-purple-200 outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-200 text-base transition tracking-widest text-center">
+            <label class="block text-sm font-semibold text-slate-500 mb-1.5" id="fg-lab">รหัสยืนยันจากอีเมล</label>
+            <input type="text" id="fg-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="otp-in">
             <div class="text-right"><button type="button" id="fg-resend" onclick="vmForgotResend()" class="text-purple-600 font-bold text-sm underline disabled:opacity-60 disabled:no-underline">ส่งรหัสอีกครั้ง</button></div>
             <button type="button" id="fg-vbtn" onclick="vmForgotVerify()" class="w-full py-4 text-base sm:text-lg rounded-2xl gradient-btn text-white font-bold shadow-lg shadow-purple-500/20 active:scale-95 transition" data-fg="ยืนยันรหัส|Verify code">ยืนยันรหัส</button>
           </div>
@@ -1385,7 +1389,7 @@ body.fl-on #auth-view #login-card,body.fl-on #auth-view #login-card:hover,body.f
               <label class="block text-sm font-semibold text-slate-500 mb-1.5" data-fg="รหัสผ่านใหม่ (อย่างน้อย 8 ตัว มีทั้งตัวอักษรและตัวเลข)|New password (at least 8 characters, letters and numbers)">รหัสผ่านใหม่ (อย่างน้อย 8 ตัว มีทั้งตัวอักษรและตัวเลข)</label>
               <div class="relative">
                 <input type="password" id="fg-pass" placeholder="••••••••" autocomplete="new-password" class="w-full px-4 py-3.5 sm:py-4 rounded-2xl border border-purple-200 outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-200 text-base transition pr-12">
-                <button type="button" onclick="togglePassVisibility(['fg-pass','fg-pass2'], this)" class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-xl text-slate-400 hover:text-purple-600 focus:outline-none">👁️</button>
+                <button type="button" onclick="togglePassVisibility(['fg-pass','fg-pass2'], this)" class="fl-eye absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-cyan-400 focus:outline-none"><svg class="fl-ic" viewBox="0 0 24 24"><use href="#floo-eye"/></svg></button>
               </div>
             </div>
             <div>
@@ -1967,7 +1971,7 @@ body.fl-on #auth-view #login-card,body.fl-on #auth-view #login-card:hover,body.f
           }
         }
       });
-      btn.innerText = isVisible ? '🙈' : '👁️';
+      if (btn) btn.classList.toggle('on', isVisible);
     }
 
     function syncSignupPassword(val) {
@@ -3438,13 +3442,13 @@ window.LEARNORA_EMAIL = {
     $('fg-codebox').classList.toggle('hidden', mode !== 'email');
     $('fg-code').required = (mode === 'email');
     $('fg-sub').setAttribute('data-fg', 'ตั้งรหัสผ่านใหม่ที่คุณจำได้|Choose a new password you will remember'); lang();
-    if (mode === 'email') { note(T('ส่งรหัสยืนยันไปที่ ' + mail + ' แล้ว ตรวจดูในกล่องจดหมายและสแปมด้วย', 'A verification code was sent to ' + mail + '. Check your inbox and spam folder.')); $('fg-code').focus(); }
+    if (mode === 'email') { note(T('ส่งรหัสยืนยันไปที่ ' + mail + ' แล้ว', 'A verification code was sent to ' + mail + '.')); $('fg-code').focus(); }
     else { note(T('ยังไม่ได้ตั้งค่าการส่งอีเมล จึงตั้งรหัสผ่านใหม่บนเครื่องนี้ได้เลยโดยไม่ต้องใช้รหัสยืนยัน', 'Email sending is not set up yet, so you can set a new password on this device without a code.')); $('fg-pass').focus(); }
   }
   window.vmForgotOpen = function () {
     mail = ''; err(''); note(''); $('fg-form1').classList.remove('hidden'); $('fg-form2').classList.add('hidden');
     $('fg-sub').setAttribute('data-fg', 'กรอกอีเมลที่ใช้สมัคร เราจะส่งรหัสยืนยันไปให้|Enter the email you signed up with and we will send you a code');
-    $('fg-pass').value = ''; $('fg-pass2').value = ''; $('fg-code').value = ''; $('fg-code').maxLength = 10; var le = $('login-email'); $('fg-email').value = le ? le.value : ''; lang();
+    $('fg-pass').value = ''; $('fg-pass2').value = ''; $('fg-code').value = ''; $('fg-code').maxLength = vmOL(); var le = $('login-email'); $('fg-email').value = le ? le.value : ''; lang();
   };
   window.vmForgotCheck = function (e) {
     e.preventDefault(); var m = $('fg-email').value.trim();
@@ -3574,7 +3578,7 @@ window.LEARNORA_EMAIL = {
       return sendCode();
     }).then(function () {
       if (btn) btn.disabled = false; $('su-code').value = '';
-      $('su-note').textContent = T('ส่งรหัสยืนยันไปที่ ' + mail + ' แล้ว กรอกรหัสเพื่อยืนยันว่าเป็นอีเมลของคุณ (ตรวจดูสแปมด้วย)', 'A code was sent to ' + mail + '. Enter it to confirm this email is yours (check spam too).');
+      $('su-note').textContent = T('ส่งรหัสยืนยันไปที่ ' + mail + ' แล้ว กรอกรหัสเพื่อยืนยันว่าเป็นอีเมลของคุณ', 'A code was sent to ' + mail + '. Enter it to confirm this email is yours.');
       show(true); $('su-code').focus();
     }).catch(function (x) {
       if (btn) btn.disabled = false;
@@ -3589,7 +3593,7 @@ window.LEARNORA_EMAIL = {
   window.vmSignupBack = function () { box(''); show(false); };
   window.vmSignupVerify = function () {
     var code = $('su-code').value.replace(/\s/g, ''), btn = $('su-ok');
-    if (!/^\d{6,10}$/.test(code)) { box(T('กรอกรหัสยืนยันจากอีเมล (ตัวเลข 6 หลักขึ้นไป)', 'Enter the code from the email (6 or more digits).')); return; }
+    if (!new RegExp('^\\d{' + vmOL() + '}$').test(code)) { box(T('กรอกรหัสยืนยันจากอีเมล (ตัวเลข ' + vmOL() + ' หลัก)', 'Enter the ' + vmOL() + '-digit code from the email.')); return; }
     if (tries >= 5) { box(T('กรอกรหัสผิดหลายครั้งเกินไป กด "ส่งรหัสอีกครั้ง"', 'Too many wrong attempts. Press "Resend code".')); return; }
     btn.disabled = true; box('');
     call('/auth/v1/verify', { type: 'email', email: mail, token: code }, key()).then(function (r) {
@@ -3648,6 +3652,7 @@ window.LEARNORA_EMAIL = {
     if (r.status === 404 || (/learnora_progress/.test(m) && /not find|does not exist|schema cache/i.test(m))) return T('ยังไม่ได้สร้างตาราง learnora_progress ใน Supabase (รัน supabase_setup.sql ก่อน)', 'Table learnora_progress does not exist yet (run supabase_setup.sql first).');
     return m || ('HTTP ' + r.status);
   }
+  function samePw(r) { var j = (r && r.j) || {}, m = String(j.message || j.msg || j.error_description || j.error || '') + ' ' + String(j.error_code || j.code || ''); return /same_password|different from the old/i.test(m); }
   function saveSess(j, mail) {
     SESS = { at: j.access_token, rt: j.refresh_token, uid: (j.user && j.user.id) || (SESS && SESS.uid) || '', e: mail, exp: Date.now() + (j.expires_in || 3600) * 1000 };
     try { _set.call(localStorage, SKEY, JSON.stringify(SESS)); } catch (x) {}
@@ -3849,8 +3854,8 @@ window.LEARNORA_EMAIL = {
   function suBox(m) { var e = $('signup-error-msg'); if (!e) return; if (!m) { e.classList.add('hidden'); return; } e.innerText = m; e.classList.remove('hidden'); }
   window.vmSignupVerify = function () {
     var em = $('signup-email').value.trim().toLowerCase(), name = $('signup-name').value.trim(), pass = $('signup-pass').value, code = $('su-code').value.replace(/\s/g, ''), btn = $('su-ok');
-    if (!/^\d{6,10}$/.test(code)) { suBox(T('กรอกรหัสยืนยันจากอีเมล (ตัวเลข 6 หลักขึ้นไป)', 'Enter the code from the email (6 or more digits).')); return; }
-    if (suTries >= 5) { suBox(T('กรอกรหัสผิดหลายครั้งเกินไป กด "ส่งรหัสอีกครั้ง"', 'Too many wrong attempts. Press "Resend code".')); return; }
+    if (!new RegExp('^\\d{' + vmOL() + '}$').test(code)) { suBox(T('กรอกรหัสยืนยันจากอีเมล (ตัวเลข ' + vmOL() + ' หลัก)', 'Enter the ' + vmOL() + '-digit code from the email.')); return; }
+    if (suTries >= 5) { vmOtpState('su-code', 'err', T('ผิดหลายครั้งเกินไป กด "ส่งรหัสอีกครั้ง"', 'Too many tries. Press "Resend code"')); return; }
     if (!pwOk(pass)) { window.vmSignupBack(); suBox(T('กรุณากรอกรหัสผ่านอีกครั้ง', 'Please enter your password again.')); return; }
     btn.disabled = true; suBox('');
     verifyCode(em, code).then(function (r) {
@@ -3893,7 +3898,7 @@ window.LEARNORA_EMAIL = {
       $('fg-form1').classList.add('hidden'); $('fg-form2').classList.remove('hidden'); $('fg-codebox').classList.remove('hidden'); $('fg-code').required = true;
       $('fg-sub').setAttribute('data-fg', 'ตั้งรหัสผ่านใหม่ที่คุณจำได้|Choose a new password you will remember'); $('fg-sub').textContent = T('ตั้งรหัสผ่านใหม่ที่คุณจำได้', 'Choose a new password you will remember');
       $('fg-who').textContent = T('ตั้งรหัสผ่านใหม่ให้ ', 'New password for ') + fgMail;
-      fgNote(T('ส่งรหัสยืนยันไปที่ ' + fgMail + ' แล้ว ตรวจดูในกล่องจดหมายและสแปมด้วย', 'A verification code was sent to ' + fgMail + '. Check your inbox and spam folder.')); $('fg-code').focus();
+      fgNote(T('ส่งรหัสยืนยันไปที่ ' + fgMail + ' แล้ว', 'A verification code was sent to ' + fgMail + '.')); $('fg-code').focus();
     }).catch(function (x) { if (btn) btn.disabled = false; fgNote(''); fgErr(fgSendErr(x)); });
   };
   window.vmForgotResend = function () {
@@ -3904,13 +3909,13 @@ window.LEARNORA_EMAIL = {
     ev.preventDefault(); var p = $('fg-pass').value, c = $('fg-pass2').value, code = $('fg-code').value.replace(/\s/g, ''), btn = ev.target.querySelector('button[type=submit]');
     if (!pwOk(p)) { fgErr(T('รหัสผ่านต้องมีอย่างน้อย 8 ตัว และมีทั้งตัวอักษรและตัวเลข', 'Password must be at least 8 characters with letters and numbers.')); return; }
     if (p !== c) { fgErr(T('รหัสผ่านทั้งสองช่องไม่ตรงกัน', 'The two passwords do not match.')); $('fg-pass2').value = ''; return; }
-    if (!/^\d{6,10}$/.test(code)) { fgErr(T('กรอกรหัสยืนยันจากอีเมล', 'Enter the code from the email.')); return; }
+    if (!new RegExp('^\\d{' + vmOL() + '}$').test(code)) { fgErr(T('กรอกรหัสยืนยันจากอีเมล', 'Enter the code from the email.')); return; }
     if (btn) btn.disabled = true; fgErr('');
     verifyCode(fgMail, code).then(function (r) {
       if (!r.ok || !r.j || !r.j.access_token) { if (btn) btn.disabled = false; fgErr(T('รหัสยืนยันไม่ถูกต้องหรือหมดอายุ ลองกด "ส่งรหัสอีกครั้ง"', 'The code is incorrect or has expired. Try "Resend code".')); return; }
       return api('PUT', '/auth/v1/user', { password: p }, r.j.access_token).then(function (u) {
         if (btn) btn.disabled = false;
-        if (!u.ok) { fgErr(T('ตั้งรหัสผ่านไม่สำเร็จ: ', 'Could not set the password: ') + why(u)); return; }
+        if (!u.ok) { fgErr(samePw(u) ? T('รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสผ่านเดิม', 'The new password must be different from the old one.') : T('ตั้งรหัสผ่านไม่สำเร็จ: ', 'Could not set the password: ') + why(u)); return; }
         try { var old = g('user_' + fgMail); if (old && old.pass) { delete old.pass; _set.call(localStorage, 'user_' + fgMail, JSON.stringify(old)); } } catch (x) {}
         var le = $('login-email'), lp = $('login-pass'); if (le) le.value = fgMail; if (lp) lp.value = '';
         alert(T('ตั้งรหัสผ่านใหม่เรียบร้อย! เข้าสู่ระบบด้วยรหัสผ่านใหม่ได้เลย', 'Password updated! You can now log in with the new password.'));
@@ -3920,7 +3925,7 @@ window.LEARNORA_EMAIL = {
   };
 
   /* =====================================================================================
-     Auth flow v2 – sign-up (name / e-mail / password) -> animated status -> 6-digit code (30 s resend timer)
+     Auth flow v2 – sign-up (name / e-mail / password) -> animated status -> ' + vmOL() + '-digit code (30 s resend timer)
      -> back to a clean login page -> first login opens "Profile setup" -> Home.  Forgot password: e-mail -> status -> code -> new password.
      Each place has its own status animation: sign-up (orbit), forgot (mail flight), login (walk in), logout (walk out).
      ===================================================================================== */
@@ -4013,13 +4018,13 @@ window.LEARNORA_EMAIL = {
     if (DISP2.indexOf(dom) >= 0) { suBox(T('ไม่รองรับอีเมลชั่วคราว กรุณาใช้อีเมลจริงของคุณ', 'Disposable email addresses are not accepted. Please use your real email.')); return; }
     if (!cfgOk()) { suBox(T('ยังไม่ได้ตั้งค่า Supabase', 'Supabase is not configured')); return; }
     suBox(''); if (btn) btn.disabled = true; su.mail = em; su.tries = 0;
-    busyUI.open('signup', T('กำลังตรวจสอบอีเมลและส่งรหัสยืนยัน 6 หลัก', 'Checking your email and sending a 6-digit code'));
+    busyUI.open('signup', T('กำลังตรวจสอบอีเมลและส่งรหัสยืนยัน ' + vmOL() + ' หลัก', 'Checking your email and sending a ' + vmOL() + '-digit code'));
     Promise.all([domainOk2(dom), sendOtp(em).then(function () { return null; }, function (x) { return x; }), delay(650)]).then(function (v) {
       busyUI.close(); if (btn) btn.disabled = false;
       if (!v[0]) { suBox(T('ไม่พบอีเมลนี้ ตรวจสอบตัวสะกดหลัง @ อีกครั้ง (โดเมนนี้รับอีเมลไม่ได้)', 'This email domain cannot receive mail. Check the spelling after the @.')); return; }
       if (v[1]) { suBox(fgSendErr(v[1])); return; }
-      $('su-code').value = ''; $('su-note').className = 'text-sm text-center rounded-xl py-2.5 px-3 bg-amber-50 border border-amber-200 text-amber-800';
-      $('su-note').textContent = T('ส่งรหัสยืนยัน 6 หลักไปที่ ' + em + ' แล้ว (ตรวจดูสแปมด้วย)', 'A 6-digit code was sent to ' + em + ' (check spam too)');
+      $('su-code').value = ''; if (window.vmOtpState) vmOtpState('su-code', '', ''); $('su-note').className = 'text-sm text-center rounded-xl py-2.5 px-3 bg-amber-50 border border-amber-200 text-amber-800';
+      $('su-note').textContent = T('ส่งรหัสยืนยัน ' + vmOL() + ' หลักไปที่ ' + em + ' แล้ว', 'A ' + vmOL() + '-digit code was sent to ' + em + '');
       $('su-ok').textContent = T('ยืนยันรหัส', 'Verify code'); suShow(true); cooldown('su-resend', 30); $('su-code').focus();
     });
   };
@@ -4028,18 +4033,19 @@ window.LEARNORA_EMAIL = {
     sendOtp(su.mail).then(function () { su.tries = 0; $('su-note').textContent = T('ส่งรหัสใหม่ไปที่ ' + su.mail + ' แล้ว', 'A new code was sent to ' + su.mail); },
       function (x) { stopCool('su-resend'); suBox(fgSendErr(x)); });
   };
-  window.vmSignupBack = function () { suBox(''); stopCool('su-resend'); suShow(false); };
+  window.vmSignupBack = function () { suBox(''); stopCool('su-resend'); $('su-code').value = ''; if (window.vmOtpState) vmOtpState('su-code', '', ''); suShow(false); };
   window.vmSignupVerify = function () {
     var name = $('signup-name').value.trim(), pass = $('signup-pass').value, code = $('su-code').value.replace(/\s/g, ''), btn = $('su-ok');
-    if (!/^\d{6,10}$/.test(code)) { suBox(T('กรอกรหัสยืนยัน 6 หลักจากอีเมล', 'Enter the 6-digit code from the email.')); return; }
+    if (!new RegExp('^\\d{' + vmOL() + '}$').test(code)) { vmOtpState('su-code', 'err', T('กรอกรหัสให้ครบ ' + vmOL() + ' หลัก', 'Enter all ' + vmOL() + ' digits')); return; }
     if (su.tries >= 5) { suBox(T('กรอกรหัสผิดหลายครั้งเกินไป กด "ส่งรหัสอีกครั้ง"', 'Too many wrong attempts. Press "Resend code".')); return; }
     if (!pwOk(pass)) { window.vmSignupBack(); suBox(T('กรุณากรอกรหัสผ่านอีกครั้ง', 'Please enter your password again.')); return; }
     btn.disabled = true; suBox('');
     verifyCode(su.mail, code).then(function (r) {
-      if (!r.ok || !r.j || !r.j.access_token) { btn.disabled = false; su.tries++; suBox(T('รหัสไม่ถูกต้องหรือหมดอายุ กรุณาลองอีกครั้ง หรือกด "ส่งรหัสอีกครั้ง"', 'The code is wrong or expired. Try again or press "Resend code".')); $('su-code').select(); return; }
+      if (!r.ok || !r.j || !r.j.access_token) { btn.disabled = false; su.tries++; vmOtpState('su-code', 'err', T('รหัสไม่ถูกต้อง', 'Incorrect code')); $('su-code').focus(); return; }
+      vmOtpState('su-code', 'ok', T('ยืนยันสำเร็จ', 'Verified'));
       return api('PUT', '/auth/v1/user', { password: pass, data: { name: name } }, r.j.access_token).then(function (u) {
         btn.disabled = false;
-        if (!u.ok) { suBox(T('ตั้งรหัสผ่านไม่สำเร็จ: ', 'Could not set the password: ') + why(u)); return; }
+        if (!u.ok && !samePw(u)) { suBox(T('ตั้งรหัสผ่านไม่สำเร็จ: ', 'Could not set the password: ') + why(u)); return; }   /* same password as the existing account = already set, carry on */
         dropSession(r.j); stopCool('su-resend');
         var n = $('su-note'); n.className = 'text-sm text-center rounded-xl py-2.5 px-3 bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold'; n.id = 'su-note';
         n.textContent = T('✅ ยืนยันอีเมลสำเร็จ! กำลังพาไปหน้าเข้าสู่ระบบ…', '✅ Email verified! Taking you to log in…');
@@ -4085,7 +4091,7 @@ window.LEARNORA_EMAIL = {
     $('fg-form1').classList.toggle('hidden', n !== 1); $('fg-form2').classList.toggle('hidden', n === 1);
     $('fg-codebox').classList.toggle('hidden', n !== 2); $('fg-pwbox').classList.toggle('hidden', n !== 3);
     $('fg-who').textContent = n === 1 ? '' : T('ตั้งรหัสผ่านใหม่ให้ ', 'New password for ') + fg2.mail;
-    $('fg-sub').textContent = n === 1 ? T('กรอกอีเมลที่ใช้สมัคร เราจะส่งรหัสยืนยัน 6 หลักไปให้', 'Enter the email you signed up with and we will send you a 6-digit code') : n === 2 ? T('กรอกรหัสยืนยัน 6 หลักที่ส่งไปทางอีเมล', 'Enter the 6-digit code we emailed you') : T('ตั้งรหัสผ่านใหม่ที่คุณจำได้', 'Choose a new password you will remember');
+    $('fg-sub').textContent = n === 1 ? T('กรอกอีเมลที่ใช้สมัคร เราจะส่งรหัสยืนยัน ' + vmOL() + ' หลักไปให้', 'Enter the email you signed up with and we will send you a ' + vmOL() + '-digit code') : n === 2 ? T('กรอกรหัสยืนยัน ' + vmOL() + ' หลักที่ส่งไปทางอีเมล', 'Enter the ' + vmOL() + '-digit code we emailed you') : T('ตั้งรหัสผ่านใหม่ที่คุณจำได้', 'Choose a new password you will remember');
   }
   window.vmForgotOpen = function () {
     fg2 = { mail: '', tok: null, tries: 0 }; fgErr(''); fgNote(''); stopCool('fg-resend');
@@ -4097,11 +4103,11 @@ window.LEARNORA_EMAIL = {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)) { fgErr(T('รูปแบบอีเมลไม่ถูกต้อง', 'That email address is not valid.')); return; }
     if (!cfgOk()) { fgErr(T('ยังไม่ได้ตั้งค่า Supabase', 'Supabase is not configured')); return; }
     fgErr(''); fg2.mail = m; fg2.tries = 0; if (btn) btn.disabled = true;
-    busyUI.open('forgot', T('กำลังตรวจสอบอีเมลและส่งรหัสยืนยัน 6 หลัก', 'Checking the email and sending a 6-digit code'));
+    busyUI.open('forgot', T('กำลังตรวจสอบอีเมลและส่งรหัสยืนยัน ' + vmOL() + ' หลัก', 'Checking the email and sending a ' + vmOL() + '-digit code'));
     Promise.all([sendOtp(m).then(function () { return null; }, function (x) { return x; }), delay(650)]).then(function (v) {
       busyUI.close(); if (btn) btn.disabled = false;
       if (v[0]) { fgErr(fgSendErr(v[0])); return; }
-      fgStep(2); fgNote(T('ส่งรหัสยืนยันไปที่ ' + m + ' แล้ว ตรวจดูในกล่องจดหมายและสแปมด้วย', 'A code was sent to ' + m + '. Check your inbox and spam folder.'));
+      fgStep(2); fgNote(T('ส่งรหัสยืนยันไปที่ ' + m + ' แล้ว', 'A code was sent to ' + m + '.'));
       cooldown('fg-resend', 30); $('fg-code').focus();
     });
   };
@@ -4111,13 +4117,14 @@ window.LEARNORA_EMAIL = {
   };
   window.vmForgotVerify = function () {
     var code = $('fg-code').value.replace(/\s/g, ''), btn = $('fg-vbtn');
-    if (!/^\d{6,10}$/.test(code)) { fgErr(T('กรอกรหัสยืนยัน 6 หลักจากอีเมล', 'Enter the 6-digit code from the email.')); return; }
-    if (fg2.tries >= 5) { fgErr(T('กรอกรหัสผิดหลายครั้งเกินไป กด "ส่งรหัสอีกครั้ง"', 'Too many wrong attempts. Press "Resend code".')); return; }
+    if (!new RegExp('^\\d{' + vmOL() + '}$').test(code)) { vmOtpState('fg-code', 'err', T('กรอกรหัสให้ครบ ' + vmOL() + ' หลัก', 'Enter all ' + vmOL() + ' digits')); return; }
+    if (fg2.tries >= 5) { vmOtpState('fg-code', 'err', T('ผิดหลายครั้งเกินไป กด "ส่งรหัสอีกครั้ง"', 'Too many tries. Press "Resend code"')); return; }
     btn.disabled = true; fgErr('');
     verifyCode(fg2.mail, code).then(function (r) {
       btn.disabled = false;
-      if (!r.ok || !r.j || !r.j.access_token) { fg2.tries++; fgErr(T('รหัสไม่ถูกต้องหรือหมดอายุ กรุณาลองอีกครั้ง หรือกด "ส่งรหัสอีกครั้ง"', 'The code is wrong or expired. Try again or press "Resend code".')); $('fg-code').select(); return; }
-      fg2.tok = r.j; stopCool('fg-resend'); fgStep(3); fgNote(T('✅ ยืนยันรหัสแล้ว ตั้งรหัสผ่านใหม่ได้เลย', '✅ Code verified. Choose your new password.')); $('fg-pass').focus();
+      if (!r.ok || !r.j || !r.j.access_token) { fg2.tries++; vmOtpState('fg-code', 'err', T('รหัสไม่ถูกต้อง', 'Incorrect code')); $('fg-code').focus(); return; }
+      fg2.tok = r.j; stopCool('fg-resend'); vmOtpState('fg-code', 'ok', T('ยืนยันสำเร็จ', 'Verified'));
+      setTimeout(function () { fgStep(3); fgNote(T('✅ ยืนยันรหัสแล้ว ตั้งรหัสผ่านใหม่ได้เลย', '✅ Code verified. Choose your new password.')); $('fg-pass').focus(); }, 700);
     }).catch(function () { btn.disabled = false; fgErr(T('เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่', 'Could not connect. Check your internet and try again.')); });
   };
   window.vmForgotSave = function (ev) {
@@ -4128,7 +4135,7 @@ window.LEARNORA_EMAIL = {
     if (btn) btn.disabled = true; fgErr('');
     api('PUT', '/auth/v1/user', { password: p }, fg2.tok.access_token).then(function (u) {
       if (btn) btn.disabled = false;
-      if (!u.ok) { fgErr(T('ตั้งรหัสผ่านไม่สำเร็จ: ', 'Could not set the password: ') + why(u)); return; }
+      if (!u.ok) { fgErr(samePw(u) ? T('รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสผ่านเดิม', 'The new password must be different from the old one.') : T('ตั้งรหัสผ่านไม่สำเร็จ: ', 'Could not set the password: ') + why(u)); return; }
       dropSession(fg2.tok); window.vmForgotOpen();
       ['login-email', 'login-pass'].forEach(function (id) { var el = $(id); if (el) el.value = ''; });
       window.toggleAuth('login'); info(T('ตั้งรหัสผ่านใหม่เรียบร้อย! กรอกอีเมลและรหัสผ่านใหม่เพื่อเข้าสู่ระบบ', 'Password updated! Log in with your email and new password.'));
@@ -4153,8 +4160,8 @@ window.LEARNORA_EMAIL = {
     var tries = 0;
     function draw(ph) {
       el.innerHTML = '<div class="mc"><div style="font-size:2rem">☁️</div><h3>' + T('อัปเกรดบัญชีขึ้นคลาวด์', 'Upgrade your account to the cloud') + '</h3>' +
-        '<p>' + (ph === 'send' ? T('กำลังส่งรหัสยืนยัน 6 หลักไปที่ ', 'Sending a 6-digit code to ') : T('บัญชีนี้สร้างไว้ในเครื่องก่อนมีระบบคลาวด์ ทำครั้งเดียว: ใส่รหัส 6 หลักที่ส่งไปที่ ', 'This account was created on this device before the cloud existed. One-time step: enter the 6-digit code sent to ')) + '<b class="m">' + em + '</b>' + (ph === 'send' ? '…' : T(' ความคืบหน้าเดิมของคุณจะถูกเก็บไว้ครบ', ' All your progress is kept.')) + '</p>' +
-        (ph === 'send' ? '' : '<input id="mg-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="••••••"><div class="er" id="mg-er"></div><button type="button" class="go" id="mg-ok">' + T('ยืนยันและเข้าสู่ระบบ', 'Verify and log in') + '</button><div><button type="button" class="ln" id="mg-resend">' + T('ส่งรหัสอีกครั้ง', 'Resend code') + '</button> · <button type="button" class="ln" id="mg-cancel">' + T('ยกเลิก', 'Cancel') + '</button></div>') + '</div>';
+        '<p>' + (ph === 'send' ? T('กำลังส่งรหัสยืนยัน ' + vmOL() + ' หลักไปที่ ', 'Sending a ' + vmOL() + '-digit code to ') : T('บัญชีนี้สร้างไว้ในเครื่องก่อนมีระบบคลาวด์ ทำครั้งเดียว: ใส่รหัส ' + vmOL() + ' หลักที่ส่งไปที่ ', 'This account was created on this device before the cloud existed. One-time step: enter the ' + vmOL() + '-digit code sent to ')) + '<b class="m">' + em + '</b>' + (ph === 'send' ? '…' : T(' ความคืบหน้าเดิมของคุณจะถูกเก็บไว้ครบ', ' All your progress is kept.')) + '</p>' +
+        (ph === 'send' ? '' : '<input id="mg-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="otp-in"><div class="er" id="mg-er"></div><button type="button" class="go" id="mg-ok">' + T('ยืนยันและเข้าสู่ระบบ', 'Verify and log in') + '</button><div><button type="button" class="ln" id="mg-resend">' + T('ส่งรหัสอีกครั้ง', 'Resend code') + '</button> · <button type="button" class="ln" id="mg-cancel">' + T('ยกเลิก', 'Cancel') + '</button></div>') + '</div>';
       el.classList.add('on');
     }
     function done() { Object.keys(cools).forEach(function (k) { if (k === 'mg-resend') clearInterval(cools[k]); }); el.classList.remove('on'); el.innerHTML = ''; }
@@ -4165,11 +4172,12 @@ window.LEARNORA_EMAIL = {
       $('mg-code').onkeydown = function (e) { if (e.key === 'Enter') $('mg-ok').click(); };
       $('mg-ok').onclick = function () {
         var code = ($('mg-code').value || '').replace(/\s/g, ''), b = this;
-        if (!/^\d{6,10}$/.test(code)) { er(T('กรอกรหัสยืนยัน 6 หลัก', 'Enter the 6-digit code.')); return; }
+        if (!new RegExp('^\\d{' + vmOL() + '}$').test(code)) { er(''); vmOtpState('mg-code', 'err', T('กรอกรหัสให้ครบ ' + vmOL() + ' หลัก', 'Enter all ' + vmOL() + ' digits')); return; }
         if (tries >= 5) { er(T('กรอกผิดหลายครั้งเกินไป กด "ส่งรหัสอีกครั้ง"', 'Too many wrong attempts. Press "Resend code".')); return; }
         b.disabled = true; er('');
         verifyCode(em, code).then(function (r) {
-          if (!r.ok || !r.j || !r.j.access_token) { b.disabled = false; tries++; er(T('รหัสไม่ถูกต้องหรือหมดอายุ', 'The code is wrong or expired.')); return; }
+          if (!r.ok || !r.j || !r.j.access_token) { b.disabled = false; tries++; er(''); vmOtpState('mg-code', 'err', T('รหัสไม่ถูกต้อง', 'Incorrect code')); return; }
+          vmOtpState('mg-code', 'ok', T('ยืนยันสำเร็จ', 'Verified'));
           return api('PUT', '/auth/v1/user', { password: pw, data: { name: name || em.split('@')[0] } }, r.j.access_token).then(function (u) {
             if (!u.ok) { b.disabled = false; er(T('อัปเกรดไม่สำเร็จ: ', 'Upgrade failed: ') + why(u)); return; }
             saveSess(r.j, em); done(); unlockSpeech();
@@ -4510,91 +4518,103 @@ html body #lang-menu button[aria-pressed="true"]::after { content: "✓"; color:
   body.vm-menu.bg-light:not(.auth-mode) .gm-ic { background: #d0e1fa; }
   body.vm-menu.bg-light:not(.auth-mode) .vm-title.gradient-text { background: none !important; -webkit-text-fill-color: #0d46b0 !important; color: #0d46b0 !important; }
 </style>
-
-<style id="learnora-login-fix">
-  /* 1. ป้องกันองค์ประกอบในฟอร์มหายหรือซ้อนกันตอนโฟกัส input หรือคีย์บอร์ดมือถือเปิด */
-  body.auth-mode,
-  body.auth-mode * {
-    backface-visibility: visible !important;
-    -webkit-backface-visibility: visible !important;
-  }
-
-  body.auth-mode #auth-view,
-  body.auth-mode #login-card,
-  body.auth-mode #login-card .fl-col,
-  body.auth-mode #login-form,
-  body.auth-mode #login-form .fl-field,
-  body.auth-mode #login-form input,
-  body.auth-mode #login-form button,
-  body.auth-mode #forgot-link,
-  body.auth-mode #login-card .fl-or,
-  body.auth-mode #login-card .fl-soc,
-  body.auth-mode form,
-  body.auth-mode .auth-card,
-  body.auth-mode .auth-box,
-  body.auth-mode input,
-  body.auth-mode button,
-  body.auth-mode a {
-    opacity: 1 !important;
-    visibility: visible !important;
-    transform: none !important;
-  }
-
-  /* 2. ป้องกัน overlay / backdrop มืดค้างทับหน้าจอตอนโหลด */
-  body.auth-mode .modal-backdrop,
-  body.auth-mode .overlay:not(.open):not(.active):not(.show),
-  body.auth-mode [class*="backdrop"]:not(.open):not(.active):not(.show) {
-    display: none !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
-  }
-
-  /* 3. ปรับความสูงให้ยืดหยุ่นตามพื้นที่จริงบนมือถือ */
-  body.auth-mode {
-    min-height: 100dvh !important;
-    overflow-x: hidden !important;
+<style id="learnora-mobile-fix">
+  /* Mobile (Android Chrome) fix: the login card vanished when the huge animated ring layer + backdrop blur forced the GPU to drop layers.
+     -> lighter ring layer, no backdrop blur, card and background on their own stable layers */
+  body.fl-on #fl-bg { contain: strict; transform: translateZ(0); -webkit-transform: translateZ(0); }
+  body.fl-on #auth-view { position: relative; z-index: 5; }
+  body.fl-on #auth-view #login-card, body.fl-on #auth-view #signup-card, body.fl-on #auth-view #forgot-card { transform: translateZ(0); -webkit-transform: translateZ(0); opacity: 1; visibility: visible; }
+  @media (max-width: 820px), (pointer: coarse) {
+    body.fl-on #auth-view #login-card, body.fl-on #auth-view #login-card:hover,
+    body.fl-on #auth-view #signup-card, body.fl-on #auth-view #signup-card:hover,
+    body.fl-on #auth-view #forgot-card, body.fl-on #auth-view #forgot-card:hover {
+      -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+      background: rgba(9,14,30,.88) !important;
+      box-shadow: 0 20px 44px -18px rgba(0,0,0,.8), 0 0 0 1px rgba(110,160,255,.12) inset !important;
+    }
+    body.fl-on #fl-bg .fl-rings { width: 1100px; height: 1100px; }
+    body.fl-on #fl-bg .fl-glow { width: 130vw; height: 130vw; }
+    .fl-rings .wave { animation: none !important; opacity: 0 !important; }
+    .fl-rings .arc { will-change: transform; }
+    body.fl-on #fl-bg .fl-rings, body.fl-on #fl-bg .fl-glow { will-change: auto; }
+    .fl-mark, body.fl-on #auth-view .auth-logo { filter: none !important; }
+    .fl-primary::after { display: none; }
   }
 </style>
-
-<script id="learnora-login-fix-js">
-  (function () {
-    function restoreAuthForm() {
-      const form = document.querySelector("body.auth-mode form, form");
-      if (!form) return;
-      form.querySelectorAll("input, button, a, label, div").forEach((el) => {
-        if (el.dataset && el.dataset.hiddenByAuth === "1") {
-          el.style.removeProperty("display");
-          el.style.removeProperty("visibility");
-          el.style.removeProperty("opacity");
-          delete el.dataset.hiddenByAuth;
-        }
-      });
-      if (document.body && document.body.classList.contains("auth-mode")) {
-        document.querySelectorAll("#login-card .fl-col > *, #login-form > *, #login-form .fl-field").forEach((el) => {
-          if (el.classList && el.classList.contains("hidden")) return;
-          if (el.style.display === "none") el.style.display = "";
-          if (el.style.visibility === "hidden") el.style.visibility = "visible";
-          if (el.style.opacity === "0") el.style.opacity = "1";
-        });
+<style>body.fl-on #auth-vid{display:none!important}</style>
+<script>(function(){ /* the old looping background video sat hidden under the new login page but kept decoding -> GPU overload on phones */
+  function kill(){ var v=document.getElementById('auth-bg-video'); if(v){ try{v.pause();v.removeAttribute('src');v.removeAttribute('autoplay');v.load();}catch(e){} var w=document.getElementById('auth-vid'); if(w&&w.parentNode) w.parentNode.removeChild(w); } }
+  kill(); document.addEventListener('DOMContentLoaded',kill); window.addEventListener('load',kill);
+})();</script>
+<style id="learnora-otp">
+  .otp-wrap{position:relative;width:100%;margin:6px 0 2px}
+  .otp-boxes{display:flex;gap:7px;justify-content:center}
+  .otp-boxes i{flex:1 1 0;max-width:50px;min-width:0;height:58px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:1.45rem;color:#fff;background:rgba(255,255,255,.07);border:1.5px solid rgba(143,184,252,.32);transition:border-color .15s,box-shadow .15s,transform .15s}
+  .otp-boxes i.on{border-color:#4fd8ff;box-shadow:0 0 0 3px rgba(79,216,255,.18),0 0 18px -4px rgba(79,216,255,.55);transform:translateY(-1px)}
+  .otp-boxes i.f{border-color:rgba(143,184,252,.7);background:rgba(79,140,236,.16)}
+  .otp-boxes i.on::after{content:"";width:2px;height:1.4rem;background:#4fd8ff;animation:otpblink 1s steps(1) infinite}
+  .otp-boxes i.f.on::after{display:none}
+  @keyframes otpblink{50%{opacity:0}}
+  .otp-wrap input.otp-in{position:absolute;inset:0;width:100%;height:100%;opacity:0.02;border:0;background:transparent;color:transparent;caret-color:transparent;font-size:16px;letter-spacing:.5em;text-align:center;padding:0;margin:0;cursor:text;z-index:2}
+  .otp-msg{min-height:1.2em;margin-top:8px;text-align:center;font-size:.85rem;font-weight:700;color:#9fb4d8}
+  .otp-msg.err{color:#ff7b7b}.otp-msg.ok{color:#5df0a4}
+  .otp-wrap.err .otp-boxes i{border-color:#ff5c5c!important;background:rgba(255,70,70,.12)!important;color:#ffd2d2;box-shadow:0 0 0 3px rgba(255,80,80,.2),0 0 20px -3px rgba(255,70,70,.75);animation:otpshake .4s}
+  .otp-wrap.ok .otp-boxes i{border-color:#34e08a!important;background:rgba(52,224,138,.14)!important;color:#d6ffe9;box-shadow:0 0 0 3px rgba(52,224,138,.18),0 0 20px -3px rgba(52,224,138,.7);transition:all .25s}
+  .otp-wrap.err .otp-boxes i.on::after,.otp-wrap.ok .otp-boxes i.on::after{display:none}
+  @keyframes otpshake{15%,55%{transform:translateX(-5px)}35%,75%{transform:translateX(5px)}100%{transform:none}}
+  body.bg-light:not(.fl-on) .otp-boxes i{color:#142039;background:#fff;border-color:#b9c7e6}
+</style>
+<script>(function(){
+  /* verification-code length: set window.LEARNORA_OTP_LEN to match Supabase > Authentication > Email > "Email OTP Length" */
+  var N = parseInt(window.LEARNORA_OTP_LEN, 10); if (!(N >= 4 && N <= 10)) N = 6;
+  window.vmOL = function(){ return N; };
+  function isEn(){ return !!(window.vmIsEn && window.vmIsEn()); }
+  function build(inp, onFull){
+    if (!inp || inp._otp) return; inp._otp = 1;
+    var wrap = document.createElement('div'); wrap.className = 'otp-wrap';
+    var boxes = document.createElement('div'); boxes.className = 'otp-boxes';
+    var hint = document.createElement('div'); hint.className = 'otp-msg';
+    inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(boxes); wrap.appendChild(inp); wrap.parentNode.insertBefore(hint, wrap.nextSibling);
+    inp.setAttribute('maxlength', String(N)); inp.setAttribute('inputmode', 'numeric'); inp.setAttribute('pattern', '[0-9]*'); inp.setAttribute('autocomplete', 'one-time-code'); inp.removeAttribute('placeholder');
+    var last = null, count = 0;
+    function paint(){
+      var v = (inp.value || '').replace(/\D/g, '').slice(0, N);
+      if (inp.value !== v) inp.value = v;
+      if (v.length === 0 && wrap.classList.contains('ok')) {
+        wrap.classList.remove('ok');
+        hint.textContent = '';
+        hint.className = 'otp-msg';
       }
+      var n = N, focus = document.activeElement === inp;
+      if (n !== count) { boxes.innerHTML = new Array(n + 1).join('<i></i>'); count = n; last = null; }
+      if (v === last && focus === wrap._f) return; last = v; wrap._f = focus;
+      var el = boxes.children;
+      for (var i = 0; i < n; i++) { el[i].textContent = v.charAt(i); el[i].className = (v.charAt(i) ? 'f' : '') + (focus && i === Math.min(v.length, n - 1) ? ' on' : ''); }
+
     }
-
-    document.addEventListener("focusin", (e) => {
-      if (e.target && e.target.matches("input, textarea")) {
-        requestAnimationFrame(restoreAuthForm);
-        setTimeout(restoreAuthForm, 100);
-      }
-    });
-
-    document.addEventListener("focusout", () => {
-      setTimeout(restoreAuthForm, 80);
-    });
-
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener("resize", restoreAuthForm);
-    }
-  })();
-</script>
+    inp.addEventListener('input', function(){ wrap.classList.remove('err', 'ok'); hint.textContent = ''; paint(); if (inp.value.length === N && onFull) setTimeout(onFull, 250); });
+    inp.addEventListener('focus', paint); inp.addEventListener('blur', paint);
+    inp.addEventListener('keyup', paint); inp.addEventListener('paste', function(){ setTimeout(function(){ paint(); if (inp.value.length === N && onFull) setTimeout(onFull, 250); }, 0); });
+    inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); if (onFull) onFull(); } });
+    setInterval(paint, 200);   /* picks up programmatic resets (inp.value = '') and language changes */
+    paint();
+    inp._otpState = function(st, msg){ wrap.classList.remove('err', 'ok'); hint.textContent = msg || ''; if (st) { void wrap.offsetWidth; wrap.classList.add(st); } hint.className = 'otp-msg' + (st ? ' ' + st : ''); if (st === 'err' && inp.value.length >= N) setTimeout(function(){ if (wrap.classList.contains('err')) { inp.value = ''; paint(); inp.focus(); } }, 900); };
+  }
+  window.vmOtpState = function(id, st, msg){ var e = document.getElementById(id); if (e && e._otpState) e._otpState(st, msg); };
+  function label(id, th, en){ var l = document.getElementById(id); if (l) l.textContent = isEn() ? en : th; }
+  function click(id){ return function(){ var b = document.getElementById(id); if (b && !b.disabled && b.offsetParent !== null) b.click(); }; }
+  function init(){
+    build(document.getElementById('su-code'), click('su-ok'));
+    build(document.getElementById('fg-code'), click('fg-vbtn'));
+  }
+  setInterval(function(){
+    init();
+    label('fg-lab', 'รหัสยืนยัน ' + N + ' หลักจากอีเมล', N + '-digit code from the email');
+    var su = document.getElementById('su-lab'); if (su) su.textContent = isEn() ? (N + '-digit code from the email') : ('รหัสยืนยัน ' + N + ' หลักจากอีเมล');
+    var m = document.getElementById('mg-code'); if (m && !m._otp) build(m, click('mg-ok'));
+  }, 300);
+  init();
+})();</script>
 </body>
 
 </html>
